@@ -1,0 +1,11 @@
+[Unit]
+Description=Bring up USB ADB for Ubuntu Touch debugging
+After=usb-moded.service lxc-android-config.service usb-rescue-mode-off.service force-adb.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/adbd-debug.sh
+
+[Install]
+WantedBy=multi-user.target

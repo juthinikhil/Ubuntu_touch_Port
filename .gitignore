@@ -1,0 +1,12 @@
+/build/
+/kernel/
+/workdir/
+/images/
+/out/
+/ota/
+/factory/
+*.img
+*.tar
+*.tar.gz
+*.tar.xz
+*.zip

@@ -1,0 +1,7 @@
+# blueline (Pixel 3) recovery fstab
+/dev/block/bootdevice/by-name/system      /system_root  ext4    ro,barrier=1,discard           wait,slotselect
+/dev/block/bootdevice/by-name/metadata    /metadata     ext4    noatime,nosuid,nodev,discard   wait,formattable
+/dev/block/bootdevice/by-name/userdata    /data         ext4    noatime,nosuid,nodev,discard   wait,check,formattable,quota,reservedsize=128M
+/dev/block/bootdevice/by-name/misc        /misc         emmc    defaults                       defaults
+/dev/block/bootdevice/by-name/boot        /boot         emmc    defaults                       wait,slotselect
+/dev/block/bootdevice/by-name/dtbo        /dtbo         emmc    defaults                       wait,slotselect

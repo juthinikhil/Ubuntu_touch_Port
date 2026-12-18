@@ -1,0 +1,55 @@
+From c1c2b170a9362607f2b813cd65e53645b81d5be5 Mon Sep 17 00:00:00 2001
+From: Ubuntu Touch Builder <builder@localhost>
+Date: Sun, 13 Dec 2026 18:12:03 +0000
+Subject: [PATCH 4/6] apparmor: replace VLAIS with SHASH_DESC_ON_STACK for
+ Clang
+
+---
+ security/apparmor/crypto.c | 17 +++++++----------
+ 1 file changed, 7 insertions(+), 10 deletions(-)
+
+diff --git a/security/apparmor/crypto.c b/security/apparmor/crypto.c
+index b75dab0df..8e6068bf2 100644
+--- a/security/apparmor/crypto.c
++++ b/security/apparmor/crypto.c
+@@ -32,10 +32,7 @@ unsigned int aa_hash_size(void)
+ int aa_calc_profile_hash(struct aa_profile *profile, u32 version, void *start,
+ 			 size_t len)
+ {
+-	struct {
+-		struct shash_desc shash;
+-		char ctx[crypto_shash_descsize(apparmor_tfm)];
+-	} desc;
++	SHASH_DESC_ON_STACK(shash, apparmor_tfm);
+ 	int error = -ENOMEM;
+ 	u32 le32_version = cpu_to_le32(version);
+ 
+@@ -49,19 +46,19 @@ int aa_calc_profile_hash(struct aa_profile *profile, u32 version, void *start,
+ 	if (!profile->hash)
+ 		goto fail;
+ 
+-	desc.shash.tfm = apparmor_tfm;
+-	desc.shash.flags = 0;
++	shash->tfm = apparmor_tfm;
++	shash->flags = 0;
+ 
+-	error = crypto_shash_init(&desc.shash);
++	error = crypto_shash_init(shash);
+ 	if (error)
+ 		goto fail;
+-	error = crypto_shash_update(&desc.shash, (u8 *) &le32_version, 4);
++	error = crypto_shash_update(shash, (u8 *) &le32_version, 4);
+ 	if (error)
+ 		goto fail;
+-	error = crypto_shash_update(&desc.shash, (u8 *) start, len);
++	error = crypto_shash_update(shash, (u8 *) start, len);
+ 	if (error)
+ 		goto fail;
+-	error = crypto_shash_final(&desc.shash, profile->hash);
++	error = crypto_shash_final(shash, profile->hash);
+ 	if (error)
+ 		goto fail;
+ 
+-- 
+2.53.0
+

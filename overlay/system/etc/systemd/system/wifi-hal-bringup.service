@@ -1,0 +1,12 @@
+[Unit]
+Description=Bring up Pixel 3 Android QTI daemons and qcacld-3.0 Wi-Fi driver
+After=lxc-android-config.service android-set-boot-completion-property.service
+Wants=lxc-android-config.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/wifi-hal-bringup.sh
+
+[Install]
+WantedBy=multi-user.target

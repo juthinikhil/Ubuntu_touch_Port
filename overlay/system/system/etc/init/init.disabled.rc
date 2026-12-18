@@ -1,0 +1,36 @@
+service lmkd lmkd_HYBRIS_DISABLED
+    disabled
+    oneshot
+    override
+
+service vendor.audio-hal-2-0 android.hardware.audio@2.0-service_HYBRIS_DISABLED
+    disabled
+    oneshot
+    override
+
+service time_daemon time_daemon_HYBRIS_DISABLED
+    disabled
+    oneshot
+    override
+
+service ppd /vendor/bin/mm-pp-dpps_HALIUM_DISABLED
+    disabled
+    oneshot
+    override
+
+service imsrcsservice /vendor/bin/imsrcsd_HALIUM_DISABLED
+    disabled
+    oneshot
+    override
+
+service storaged /system/bin/storaged_HALIUM_DISABLED
+    disabled
+    oneshot
+    override
+
+on post-fs-data
+    setprop debug.gralloc.enable_fb_ubwc 1
+    setprop debug.sf.hw 1
+    setprop persist.sys.sf.color_saturation 1.0
+    setprop persist.sys.sf.native_mode 2
+    setprop persist.vendor.sys.ssr.restart_level modem,slpi,adsp

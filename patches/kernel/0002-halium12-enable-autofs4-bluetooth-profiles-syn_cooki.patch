@@ -1,0 +1,31 @@
+From c511184b27058c494092725259f0507c3c1bf83b Mon Sep 17 00:00:00 2001
+From: Ubuntu Touch Builder <builder@localhost>
+Date: Sun, 13 Dec 2026 18:02:30 +0000
+Subject: [PATCH 2/6] halium12: enable autofs4, bluetooth profiles, syn_cookies
+
+---
+ arch/arm64/configs/halium.config | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/arch/arm64/configs/halium.config b/arch/arm64/configs/halium.config
+index be2dcb5fb..6850d0343 100644
+--- a/arch/arm64/configs/halium.config
++++ b/arch/arm64/configs/halium.config
+@@ -90,3 +90,14 @@ CONFIG_ANDROID_BINDER_IPC=y
+ CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"
+ CONFIG_HIDRAW=y
+ CONFIG_NLS_UTF8=y
++
++# Systemd & Bluetooth & Networking
++CONFIG_AUTOFS4_FS=y
++CONFIG_SYN_COOKIES=y
++CONFIG_NET_L3_MASTER_DEV=y
++CONFIG_BT_RFCOMM=y
++CONFIG_BT_RFCOMM_TTY=y
++CONFIG_BT_BNEP=y
++CONFIG_BT_BNEP_MC_FILTER=y
++CONFIG_BT_BNEP_PROTO_FILTER=y
++CONFIG_BT_HIDP=y
+-- 
+2.53.0
+

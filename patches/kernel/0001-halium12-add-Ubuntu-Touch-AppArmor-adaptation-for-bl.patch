@@ -1,0 +1,174 @@
+From 1db3df055bdd2d4d146a53b6b44021ca78d9f186 Mon Sep 17 00:00:00 2001
+From: Ubuntu Touch Builder <builder@localhost>
+Date: Sun, 13 Dec 2026 17:51:12 +0000
+Subject: [PATCH 1/6] halium12: add Ubuntu Touch AppArmor adaptation for
+ blueline
+
+---
+ arch/arm64/configs/halium.config     | 92 ++++++++++++++++++++++++++++
+ drivers/misc/mnh/mnh-thermal.c       |  2 +-
+ drivers/usb/gadget/function/Makefile |  5 ++
+ fs/proc/root.c                       |  2 +-
+ init/initramfs.c                     |  5 +-
+ 5 files changed, 101 insertions(+), 5 deletions(-)
+ create mode 100644 arch/arm64/configs/halium.config
+
+diff --git a/arch/arm64/configs/halium.config b/arch/arm64/configs/halium.config
+new file mode 100644
+index 000000000..be2dcb5fb
+--- /dev/null
++++ b/arch/arm64/configs/halium.config
+@@ -0,0 +1,92 @@
++CONFIG_LOCALVERSION=""
++# CONFIG_LOCALVERSION_AUTO is not set
++
++# Disable LTO/CFI for Halium/no-cfi build
++# CONFIG_LTO is not set
++# CONFIG_LTO_CLANG is not set
++# CONFIG_CFI is not set
++# CONFIG_CFI_PERMISSIVE is not set
++# CONFIG_CFI_CLANG is not set
++
++# Disable Qualcomm PFK (SELinux ICE hooks can block plaintext I/O)
++# CONFIG_PFK is not set
++
++# Ubuntu Touch / Halium namespaces, IPC, cgroups, devtmpfs, VT
++CONFIG_SYSVIPC=y
++CONFIG_POSIX_MQUEUE=y
++CONFIG_FHANDLE=y
++CONFIG_CGROUPS=y
++CONFIG_CGROUP_PIDS=y
++CONFIG_CGROUP_DEVICE=y
++CONFIG_CGROUP_FREEZER=y
++CONFIG_CPUSETS=y
++CONFIG_MEMCG=y
++CONFIG_MEMCG_SWAP=y
++CONFIG_MEMCG_KMEM=y
++CONFIG_BLK_CGROUP=y
++CONFIG_CGROUP_PERF=y
++CONFIG_NAMESPACES=y
++CONFIG_IPC_NS=y
++CONFIG_NET_NS=y
++CONFIG_PID_NS=y
++CONFIG_USER_NS=y
++CONFIG_UTS_NS=y
++CONFIG_DEVTMPFS=y
++CONFIG_DEVTMPFS_MOUNT=y
++CONFIG_VT=y
++CONFIG_VT_CONSOLE=y
++# CONFIG_VT_HW_CONSOLE_BINDING is not set
++CONFIG_UNIX98_PTYS=y
++CONFIG_DEVPTS_MULTIPLE_INSTANCES=y
++CONFIG_TMPFS_POSIX_ACL=y
++CONFIG_TMPFS_XATTR=y
++CONFIG_EXT4_FS_POSIX_ACL=y
++CONFIG_EXT4_FS_SECURITY=y
++CONFIG_OVERLAY_FS=y
++CONFIG_SQUASHFS=y
++CONFIG_SQUASHFS_LZ4=y
++CONFIG_SQUASHFS_XATTR=y
++CONFIG_BLK_DEV_LOOP=y
++CONFIG_BLK_DEV_DM=y
++CONFIG_DM_LINEAR=y
++CONFIG_IKCONFIG=y
++CONFIG_IKCONFIG_PROC=y
++CONFIG_FANOTIFY=y
++CONFIG_FANOTIFY_ACCESS_PERMISSIONS=y
++CONFIG_AUDIT=y
++CONFIG_AUDITSYSCALL=y
++
++# AppArmor (Ubuntu Touch security)
++CONFIG_SECURITY=y
++CONFIG_SECURITYFS=y
++CONFIG_SECURITY_NETWORK=y
++CONFIG_SECURITY_PATH=y
++CONFIG_SECURITY_APPARMOR=y
++CONFIG_SECURITY_APPARMOR_HASH=y
++CONFIG_SECURITY_APPARMOR_UNCONFINED_INIT=y
++CONFIG_SECURITY_APPARMOR_BOOTPARAM_VALUE=1
++CONFIG_DEFAULT_SECURITY_APPARMOR=y
++CONFIG_DEFAULT_SECURITY="apparmor"
++# CONFIG_DEFAULT_SECURITY_SELINUX is not set
++# CONFIG_DEFAULT_SECURITY_SMACK is not set
++# CONFIG_DEFAULT_SECURITY_DAC is not set
++# CONFIG_DEFAULT_SECURITY_TOMOYO is not set
++# CONFIG_DEFAULT_SECURITY_YAMA is not set
++CONFIG_SECURITY_YAMA=y
++CONFIG_SECURITY_YAMA_STACKED=y
++
++# Halium / Android networking & memory adjustments
++# CONFIG_ANDROID_PARANOID_NETWORK is not set
++# CONFIG_ANDROID_LOW_MEMORY_KILLER is not set
++
++# USB Gadget RNDIS/ECM for SSH over USB debugging
++CONFIG_USB_CONFIGFS=y
++CONFIG_USB_CONFIGFS_F_FS=y
++CONFIG_USB_CONFIGFS_RNDIS=y
++CONFIG_USB_CONFIGFS_ECM=y
++
++# Binder / HID / NLS
++CONFIG_ANDROID_BINDER_IPC=y
++CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"
++CONFIG_HIDRAW=y
++CONFIG_NLS_UTF8=y
+diff --git a/drivers/misc/mnh/mnh-thermal.c b/drivers/misc/mnh/mnh-thermal.c
+index 2fb75e9d9..c8136b9cb 100644
+--- a/drivers/misc/mnh/mnh-thermal.c
++++ b/drivers/misc/mnh/mnh-thermal.c
+@@ -87,7 +87,7 @@ static int check_mnh_hw_init(void)
+ 	int state = mnh_sm_get_state();
+ 
+ 	if ((state == MNH_STATE_OFF) || (state == MNH_STATE_SUSPEND))
+-		return -EIO;
++		return -EAGAIN;
+ 
+ 	return 0;
+ }
+diff --git a/drivers/usb/gadget/function/Makefile b/drivers/usb/gadget/function/Makefile
+index b8fa93e6c..c168fc447 100644
+--- a/drivers/usb/gadget/function/Makefile
++++ b/drivers/usb/gadget/function/Makefile
+@@ -61,6 +61,11 @@ obj-$(CONFIG_USB_F_CDEV)	+= usb_f_cdev.o
+ usb_f_ccid-y			:= f_ccid.o
+ obj-$(CONFIG_USB_F_CCID)   	+= usb_f_ccid.o
+ usb_f_gsi-y			:= f_gsi.o rndis.o
++ifeq ($(CONFIG_USB_F_GSI),y)
++ifeq ($(CONFIG_USB_F_RNDIS),y)
++usb_f_gsi-y			:= f_gsi.o
++endif
++endif
+ obj-$(CONFIG_USB_F_GSI)         += usb_f_gsi.o
+ usb_f_qdss-y			:= f_qdss.o u_qdss.o
+ obj-$(CONFIG_USB_F_QDSS)        += usb_f_qdss.o
+diff --git a/fs/proc/root.c b/fs/proc/root.c
+index 1d68fcd93..b7d11f5d1 100644
+--- a/fs/proc/root.c
++++ b/fs/proc/root.c
+@@ -117,7 +117,7 @@ static struct dentry *proc_mount(struct file_system_type *fs_type,
+ 			return ERR_PTR(-EPERM);
+ 	}
+ 
+-	sb = sget(fs_type, proc_test_super, proc_set_super, flags, ns);
++	sb = sget_userns(fs_type, proc_test_super, proc_set_super, flags, ns->user_ns, ns);
+ 	if (IS_ERR(sb))
+ 		return ERR_CAST(sb);
+ 
+diff --git a/init/initramfs.c b/init/initramfs.c
+index bf3af10c5..160f40c25 100644
+--- a/init/initramfs.c
++++ b/init/initramfs.c
+@@ -611,9 +611,8 @@ static int __initdata do_skip_initramfs;
+ 
+ static int __init skip_initramfs_param(char *str)
+ {
+-	if (*str)
+-		return 0;
+-	do_skip_initramfs = 1;
++	/* Halium boots from its own ramdisk, including normal A/B boots. */
++	do_skip_initramfs = 0;
+ 	return 1;
+ }
+ __setup("skip_initramfs", skip_initramfs_param);
+-- 
+2.53.0
+

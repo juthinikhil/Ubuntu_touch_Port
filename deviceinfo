@@ -1,0 +1,43 @@
+deviceinfo_name="Pixel 3"
+deviceinfo_manufacturer="Google"
+deviceinfo_codename="blueline"
+deviceinfo_arch="aarch64"
+
+deviceinfo_halium_version="12"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+
+deviceinfo_kernel_source="file:///home/juthi/ubuntu-touch-blueline/kernel"
+deviceinfo_kernel_source_branch="lineage-19.1"
+deviceinfo_kernel_defconfig="b1c1_defconfig halium.config"
+
+deviceinfo_kernel_clang_compile="true"
+deviceinfo_kernel_llvm_compile="false"
+deviceinfo_kernel_use_lld="false"
+deviceinfo_kernel_image_name="Image.lz4"
+deviceinfo_kernel_cmdline="console=tty0 console=ttyMSM0,115200n8 androidboot.console=ttyMSM0 printk.devkmsg=on msm_rtb.filter=0x237 ehci-hcd.park=3 service_locator.enable=1 cgroup.memory=nokmem lpm_levels.sleep_disabled=1 usbcore.autosuspend=7 loop.max_part=7 androidboot.boot_devices=soc/1d84000.ufshc apparmor=1 security=apparmor systemd.unified_cgroup_hierarchy=0"
+
+deviceinfo_dtb="qcom/sdm845-v2.1.dtb"
+deviceinfo_skip_dtbo_partition="true"
+
+deviceinfo_bootimg_header_version="2"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00000000"
+deviceinfo_flash_offset_tags="0x00000100"
+deviceinfo_flash_offset_dtb="0x01f00000"
+
+deviceinfo_bootimg_os_version="12.0.0"
+deviceinfo_bootimg_os_patch_level="2021-10"
+deviceinfo_bootimg_partition_size="67108864"
+
+deviceinfo_ramdisk_compression="gzip"
+
+deviceinfo_has_recovery_partition="false"
+deviceinfo_use_unified_recovery="true"
+deviceinfo_recovery_ramdisk_compression="gzip"
+
+deviceinfo_rootfs_image_sector_size="4096"
+deviceinfo_system_partition_size="4096M"
+deviceinfo_use_overlaystore="true"

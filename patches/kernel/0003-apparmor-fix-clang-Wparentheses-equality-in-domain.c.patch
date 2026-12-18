@@ -1,0 +1,25 @@
+From 27acee534b512e6debca542cd1274388d74e74a6 Mon Sep 17 00:00:00 2001
+From: Ubuntu Touch Builder <builder@localhost>
+Date: Sun, 13 Dec 2026 18:09:42 +0000
+Subject: [PATCH 3/6] apparmor: fix clang -Wparentheses-equality in domain.c
+
+---
+ security/apparmor/domain.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/security/apparmor/domain.c b/security/apparmor/domain.c
+index a4d90aa10..9172128ad 100644
+--- a/security/apparmor/domain.c
++++ b/security/apparmor/domain.c
+@@ -107,7 +107,7 @@ static struct file_perms change_profile_perms(struct aa_profile *profile,
+ 		return perms;
+ 	} else if (!profile->file.dfa) {
+ 		return nullperms;
+-	} else if ((ns == profile->ns)) {
++	} else if (ns == profile->ns) {
+ 		/* try matching against rules with out namespace prepended */
+ 		aa_str_perms(profile->file.dfa, start, name, &cond, &perms);
+ 		if (COMBINED_PERM_MASK(perms) & request)
+-- 
+2.53.0
+
